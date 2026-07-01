@@ -15,18 +15,45 @@ export function getSearchData(platform: Platform): SearchData {
 
 export function extractProfiles(platform: Platform): UserProfileSummary[] {
   const data = getSearchData(platform);
-  return data.accounts.map((item) => item.account.user_profile);
+  return data.accounts.map((item) =>
+    normalizeProfile(item.account.user_profile)
+  );
+}
+
+export function findProfileByUsername(
+  platform: Platform,
+  username: string
+): UserProfileSummary | undefined {
+  const normalizedUsername = username.toLowerCase();
+
+  return extractProfiles(platform).find(
+    (profile) => profile.username.toLowerCase() === normalizedUsername
+  );
+}
+
+function normalizeProfile(profile: UserProfileSummary): UserProfileSummary {
+  const fallbackUsername =
+    profile.username || profile.handle || profile.custom_name || profile.user_id;
+
+  return {
+    ...profile,
+    username: fallbackUsername,
+    fullname: profile.fullname || fallbackUsername,
+  };
 }
 
 export function filterProfiles(
   profiles: UserProfileSummary[],
   query: string
 ): UserProfileSummary[] {
-  if (!query) return profiles;
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return profiles;
+
   return profiles.filter((p) => {
-    const matchUsername = p.username.includes(query);
-    const matchFullname = p.fullname.toLowerCase().includes(query.toLowerCase());
-    return matchUsername || matchFullname;
+    const matchUsername = p.username.toLowerCase().includes(normalizedQuery);
+    const matchFullname = p.fullname.toLowerCase().includes(normalizedQuery);
+    const matchHandle = p.handle?.toLowerCase().includes(normalizedQuery);
+    return Boolean(matchUsername || matchFullname || matchHandle);
   });
 }
 
@@ -36,4 +63,8 @@ export function getPlatformLabel(platform: Platform): string {
   if (platform === "instagram") return "Instagram";
   if (platform === "youtube") return "YouTube";
   return "TikTok";
+}
+
+export function isPlatform(value: string | null): value is Platform {
+  return PLATFORMS.includes(value as Platform);
 }

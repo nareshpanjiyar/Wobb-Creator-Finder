@@ -11,6 +11,7 @@ export interface UserProfileSummary {
   engagements?: number;
   engagement_rate?: number;
   handle?: string;
+  custom_name?: string | null;
   avg_views?: number;
 }
 

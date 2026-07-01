@@ -5,7 +5,7 @@ interface ProfileListProps {
   profiles: UserProfileSummary[];
   platform: Platform;
   searchQuery: string;
-  onProfileClick: (username: string) => void;
+  onProfileClick?: (username: string) => void;
 }
 
 export function ProfileList({
@@ -15,8 +15,12 @@ export function ProfileList({
   onProfileClick,
 }: ProfileListProps) {
   return (
-    <div className="flex flex-col items-center">
-      {profiles.length === 0 && <p>No profiles found</p>}
+    <div className="grid gap-3">
+      {profiles.length === 0 && (
+        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+          No profiles match your search.
+        </div>
+      )}
       {profiles.map((profile) => (
         <ProfileCard
           key={profile.user_id}
